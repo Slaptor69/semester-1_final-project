@@ -29,24 +29,45 @@
       <main class="workspace">
         <section class="panel workspace__catalog" id="catalog" aria-labelledby="catalog-title">
           <h2 class="panel__title" id="catalog-title">Каталог игр</h2>
-          <ul class="categories" aria-label="Категории игр">
+          <ul class="categories" id="catalog-categories" aria-label="Категории игр">
             <li class="categories__item">Семейные</li>
             <li class="categories__item">Стратегические</li>
             <li class="categories__item">Кооперативные</li>
           </ul>
-          <p class="panel__message panel__message--empty" role="status">Каталог пока недоступен.</p>
+          <div class="catalog-controls" id="catalog-controls" hidden>
+            <label>
+              Название игры
+              <input id="catalog-search" type="search" />
+            </label>
+            <label>
+              Категория
+              <select id="catalog-category">
+                <option value="">Все категории</option>
+              </select>
+            </label>
+            <button class="panel__button" id="reset-filters" type="button">Сбросить фильтры</button>
+          </div>
+          <p class="panel__message panel__message--empty" id="catalog-status" role="status">
+            Каталог доступен при запуске приложения.
+          </p>
+          <button class="panel__button" id="refresh-data" type="button" hidden>
+            Обновить данные
+          </button>
+          <ul class="catalog-list" id="catalog-list" data-testid="catalog-list"></ul>
         </section>
 
-        <section class="panel" aria-labelledby="details-title">
+        <section class="panel workspace__details" aria-labelledby="details-title">
           <h2 class="panel__title" id="details-title">Об игре</h2>
-          <p class="panel__message">Здесь появятся описание, число игроков и доступный остаток.</p>
+          <div id="item-details">
+            <p class="panel__message">Выберите игру, чтобы узнать подробности.</p>
+          </div>
         </section>
 
-        <section class="panel" aria-labelledby="booking-title">
+        <section class="panel workspace__booking" aria-labelledby="booking-title">
           <h2 class="panel__title" id="booking-title">Забронировать игру</h2>
           <p class="panel__message" id="booking-hint">Форма станет доступна после выбора игры.</p>
-          <form class="booking-form" aria-describedby="booking-hint">
-            <fieldset class="booking-form__fields" disabled>
+          <form class="booking-form" id="booking-form" aria-describedby="booking-hint" novalidate>
+            <fieldset class="booking-form__fields" id="booking-fields" disabled>
               <div class="booking-form__field">
                 <label for="booking-name">Имя</label>
                 <input id="booking-name" name="name" minlength="2" maxlength="60" required />
@@ -60,9 +81,7 @@
                 <input
                   id="booking-quantity"
                   name="quantity"
-                  type="number"
-                  min="1"
-                  max="5"
+                  inputmode="numeric"
                   value="1"
                   required
                 />
@@ -71,16 +90,30 @@
                 <label for="booking-comment">Комментарий (необязательно)</label>
                 <textarea id="booking-comment" name="comment" maxlength="200" rows="3"></textarea>
               </div>
-              <button class="booking-form__submit" type="submit">Забронировать</button>
+              <div class="booking-form__actions">
+                <button class="booking-form__submit" id="submit-booking" type="submit">
+                  Забронировать
+                </button>
+                <button class="panel__button" id="save-draft" type="button" hidden>
+                  Сохранить черновик
+                </button>
+                <button class="panel__button" id="clear-form" type="button" hidden>
+                  Очистить форму
+                </button>
+              </div>
             </fieldset>
           </form>
+          <p class="panel__message" id="booking-status" role="status" hidden></p>
+          <p class="panel__message" id="storage-status" role="status" hidden></p>
         </section>
 
         <section class="panel workspace__bookings" aria-labelledby="bookings-title">
           <h2 class="panel__title" id="bookings-title">Заявки</h2>
-          <p class="panel__message panel__message--empty" role="status">
-            Список заявок пока недоступен.
+          <p class="panel__message panel__message--empty" id="bookings-status" role="status">
+            Список заявок доступен при запуске приложения.
           </p>
+          <p class="panel__message" id="cancellation-status" role="status" hidden></p>
+          <ul class="bookings-list" id="bookings-list"></ul>
         </section>
       </main>
 

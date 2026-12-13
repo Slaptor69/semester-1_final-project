@@ -1,5 +1,5 @@
-import './styles.css'
+import { ItemCard } from './components/item-card.ts'
+import { startApp } from './ui/controller.ts'
 
-const status = document.getElementById('startup-status')
-if (!status) throw new Error('Не найден элемент startup-status')
-status.textContent = 'TypeScript-модуль подключён. Можно начинать работу.'
+customElements.define('item-card', ItemCard)
+startApp()

@@ -61,7 +61,8 @@ jobs:
           docker pull "$IMAGE:$VERSION"
           docker run -d --rm --name igroteka-release -p 127.0.0.1:3000:3000 "$IMAGE:$VERSION"
           trap 'docker rm -f igroteka-release' EXIT
-          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/ -o /tmp/igroteka.html
-          curl -fsS http://127.0.0.1:3000/api/items -o /tmp/igroteka-items.json
+          curl_args=(--retry 8 --retry-all-errors --retry-delay 1 --max-time 5 -fsS)
+          curl "${curl_args[@]}" http://127.0.0.1:3000/ -o /tmp/igroteka.html
+          curl "${curl_args[@]}" http://127.0.0.1:3000/api/items -o /tmp/igroteka-items.json
           grep -q '<title>Игротека района</title>' /tmp/igroteka.html
           grep -q '"id":"item-a"' /tmp/igroteka-items.json

@@ -373,9 +373,10 @@ export function startApp(): void {
     }
   })
 
-  element('catalog-categories', HTMLUListElement).hidden = true
-  element('catalog-controls', HTMLDivElement).hidden = false
-  draftButton.hidden = false
-  clearButton.hidden = false
+  const introLink = element('intro-link', HTMLAnchorElement)
+  introLink.href = '#catalog'
+  introLink.textContent = 'К каталогу'
+  element('project-overview', HTMLElement).hidden = true
+  element('app-workspace', HTMLElement).hidden = false
   void loadData()
 }

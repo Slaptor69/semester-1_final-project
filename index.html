@@ -15,7 +15,7 @@
           <p class="intro__description">
             Выберите настольную игру и забронируйте комплекты для семьи или компании.
           </p>
-          <a class="intro__link" href="#catalog">К каталогу</a>
+          <a class="intro__link" id="intro-link" href="#project-overview">О проекте</a>
         </div>
         <img
           class="intro__art"
@@ -26,15 +26,10 @@
         />
       </header>
 
-      <main class="workspace">
+      <main class="workspace" id="app-workspace" hidden>
         <section class="panel workspace__catalog" id="catalog" aria-labelledby="catalog-title">
           <h2 class="panel__title" id="catalog-title">Каталог игр</h2>
-          <ul class="categories" id="catalog-categories" aria-label="Категории игр">
-            <li class="categories__item">Семейные</li>
-            <li class="categories__item">Стратегические</li>
-            <li class="categories__item">Кооперативные</li>
-          </ul>
-          <div class="catalog-controls" id="catalog-controls" hidden>
+          <div class="catalog-controls">
             <label>
               Название игры
               <input id="catalog-search" type="search" />
@@ -48,7 +43,7 @@
             <button class="panel__button" id="reset-filters" type="button">Сбросить фильтры</button>
           </div>
           <p class="panel__message panel__message--empty" id="catalog-status" role="status">
-            Каталог доступен при запуске приложения.
+            Загружаем каталог…
           </p>
           <button class="panel__button" id="refresh-data" type="button" hidden>
             Обновить данные
@@ -94,12 +89,10 @@
                 <button class="booking-form__submit" id="submit-booking" type="submit">
                   Забронировать
                 </button>
-                <button class="panel__button" id="save-draft" type="button" hidden>
+                <button class="panel__button" id="save-draft" type="button">
                   Сохранить черновик
                 </button>
-                <button class="panel__button" id="clear-form" type="button" hidden>
-                  Очистить форму
-                </button>
+                <button class="panel__button" id="clear-form" type="button">Очистить форму</button>
               </div>
             </fieldset>
           </form>
@@ -110,10 +103,57 @@
         <section class="panel workspace__bookings" aria-labelledby="bookings-title">
           <h2 class="panel__title" id="bookings-title">Заявки</h2>
           <p class="panel__message panel__message--empty" id="bookings-status" role="status">
-            Список заявок доступен при запуске приложения.
+            Загружаем заявки…
           </p>
           <p class="panel__message" id="cancellation-status" role="status" hidden></p>
           <ul class="bookings-list" id="bookings-list"></ul>
+        </section>
+      </main>
+
+      <main class="project-overview" id="project-overview">
+        <section class="panel" aria-labelledby="project-title">
+          <h2 class="panel__title" id="project-title">О проекте</h2>
+          <p>
+            В «Игротеке района» можно найти настольную игру, забронировать комплект и отменить
+            заявку. В учебном каталоге 12 семейных, стратегических и кооперативных игр.
+          </p>
+          <div class="project-overview__screens">
+            <figure>
+              <img
+                src="./docs/screenshots/catalog.webp"
+                alt="Каталог с фильтрами и подробностями выбранной игры"
+                width="1280"
+                height="900"
+                loading="lazy"
+              />
+              <figcaption>Каталог и выбор игры</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="./docs/screenshots/booking.webp"
+                alt="Форма и подтверждение заявки на экране телефона"
+                width="360"
+                height="760"
+                loading="lazy"
+              />
+              <figcaption>Бронирование на телефоне</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="project-start">
+          <h2 class="panel__title" id="project-start">Как запустить</h2>
+          <p>
+            Скачайте проект и выполните <code>docker compose up --build</code> в его папке. Затем
+            откройте <a href="http://127.0.0.1:3000">http://127.0.0.1:3000</a>.
+          </p>
+          <p class="project-overview__links">
+            <a href="https://github.com/Slaptor69/semester-1_final-project">Репозиторий</a>
+            <a
+              href="https://github.com/Slaptor69/semester-1_final-project/pkgs/container/semester-1_final-project"
+              >Выпуск в GHCR</a
+            >
+          </p>
         </section>
       </main>
 

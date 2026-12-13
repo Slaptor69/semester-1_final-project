@@ -1,0 +1,67 @@
+name: Проверка и выпуск
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Подготовить теги
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          echo "VERSION=sha-${GITHUB_SHA}" >> "$GITHUB_ENV"
+      - name: Собрать образ
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            -t "$IMAGE:$VERSION" -t "$IMAGE:latest" .
+      - name: Опубликовать образ
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:latest"
+      - name: Проверить опубликованный образ
+        run: |
+          docker image rm "$IMAGE:$VERSION" "$IMAGE:latest"
+          docker pull "$IMAGE:$VERSION"
+          docker run -d --rm --name igroteka-release -p 127.0.0.1:3000:3000 "$IMAGE:$VERSION"
+          trap 'docker rm -f igroteka-release' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/ -o /tmp/igroteka.html
+          curl -fsS http://127.0.0.1:3000/api/items -o /tmp/igroteka-items.json
+          grep -q '<title>Игротека района</title>' /tmp/igroteka.html
+          grep -q '"id":"item-a"' /tmp/igroteka-items.json

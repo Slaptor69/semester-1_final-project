@@ -3,14 +3,88 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Старт семестрового проекта</title>
+    <meta name="description" content="Учебный сервис бронирования настольных игр для района." />
+    <title>Игротека района</title>
+    <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
-    <main>
-      <h1>Стартовый проект</h1>
-      <p id="startup-status">Модуль TypeScript ещё не подключён.</p>
-      <p>Задание и требования находятся в README.md.</p>
-    </main>
-    <script type="module" src="/src/main.ts"></script>
+    <div class="layout">
+      <header class="intro">
+        <div>
+          <h1 class="intro__title">Игротека района</h1>
+          <p class="intro__description">
+            Выберите настольную игру и забронируйте комплекты для семьи или компании.
+          </p>
+          <a class="intro__link" href="#catalog">К каталогу</a>
+        </div>
+        <img
+          class="intro__art"
+          src="./src/assets/tabletop-dice.webp"
+          alt="Красный двадцатигранный кубик на листе персонажа"
+          width="960"
+          height="540"
+        />
+      </header>
+
+      <main class="workspace">
+        <section class="panel workspace__catalog" id="catalog" aria-labelledby="catalog-title">
+          <h2 class="panel__title" id="catalog-title">Каталог игр</h2>
+          <ul class="categories" aria-label="Категории игр">
+            <li class="categories__item">Семейные</li>
+            <li class="categories__item">Стратегические</li>
+            <li class="categories__item">Кооперативные</li>
+          </ul>
+          <p class="panel__message panel__message--empty" role="status">Каталог пока недоступен.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="details-title">
+          <h2 class="panel__title" id="details-title">Об игре</h2>
+          <p class="panel__message">Здесь появятся описание, число игроков и доступный остаток.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="booking-title">
+          <h2 class="panel__title" id="booking-title">Забронировать игру</h2>
+          <p class="panel__message" id="booking-hint">Форма станет доступна после выбора игры.</p>
+          <form class="booking-form" aria-describedby="booking-hint">
+            <fieldset class="booking-form__fields" disabled>
+              <div class="booking-form__field">
+                <label for="booking-name">Имя</label>
+                <input id="booking-name" name="name" minlength="2" maxlength="60" required />
+              </div>
+              <div class="booking-form__field">
+                <label for="booking-email">Учебный email</label>
+                <input id="booking-email" name="email" type="email" maxlength="120" required />
+              </div>
+              <div class="booking-form__field">
+                <label for="booking-quantity">Количество комплектов</label>
+                <input
+                  id="booking-quantity"
+                  name="quantity"
+                  type="number"
+                  min="1"
+                  max="5"
+                  value="1"
+                  required
+                />
+              </div>
+              <div class="booking-form__field">
+                <label for="booking-comment">Комментарий (необязательно)</label>
+                <textarea id="booking-comment" name="comment" maxlength="200" rows="3"></textarea>
+              </div>
+              <button class="booking-form__submit" type="submit">Забронировать</button>
+            </fieldset>
+          </form>
+        </section>
+
+        <section class="panel workspace__bookings" aria-labelledby="bookings-title">
+          <h2 class="panel__title" id="bookings-title">Заявки</h2>
+          <p class="panel__message panel__message--empty" role="status">
+            Список заявок пока недоступен.
+          </p>
+        </section>
+      </main>
+
+      <footer class="layout__footer">Учебный проект. Данные вымышлены.</footer>
+    </div>
   </body>
 </html>

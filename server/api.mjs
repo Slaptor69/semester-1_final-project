@@ -4,6 +4,8 @@ import { getRemaining, canBook } from '../src/domain/availability.ts'
 import { isRecord, validateBooking } from '../src/domain/validation.ts'
 import { readData, writeData } from './storage.mjs'
 
+const newBookingLimit = 3
+
 export function sendJson(response, status, value, headers = {}) {
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -40,7 +42,7 @@ async function createBooking(request, response) {
   const json = await readJson(request, response)
   if (!json.ok) return
 
-  const input = validateBooking(json.data)
+  const input = validateBooking(json.data, newBookingLimit)
   if (!input.ok) return sendError(response, 400, 'VALIDATION_ERROR', input.message)
 
   const data = await readData()

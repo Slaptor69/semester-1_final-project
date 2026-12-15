@@ -29,6 +29,10 @@ function errorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Не удалось выполнить запрос.'
 }
 
+function bookingStatusLabel(status: Booking['status']): string {
+  return status === 'active' ? 'Действует' : 'Отменена'
+}
+
 export function startApp(): void {
   const catalogList = element('catalog-list', HTMLUListElement)
   const catalogStatus = element('catalog-status', HTMLParagraphElement)
@@ -55,6 +59,7 @@ export function startApp(): void {
     quantity: element('booking-quantity', HTMLInputElement),
     comment: element('booking-comment', HTMLTextAreaElement),
   }
+  const commentLength = element('comment-length', HTMLSpanElement)
   const fieldError = paragraph('', 'booking-form__error')
   fieldError.id = 'booking-field-error'
   fieldError.setAttribute('role', 'alert')
@@ -80,7 +85,8 @@ export function startApp(): void {
     const visibleItems = items.filter(
       (item) =>
         (!filters.category || item.category === filters.category) &&
-        item.title.toLocaleLowerCase('ru').includes(query),
+        (item.title.toLocaleLowerCase('ru').includes(query) ||
+          item.description.toLocaleLowerCase('ru').includes(query)),
     )
     const cards = visibleItems.map((item) => {
       const wrapper = document.createElement('li')
@@ -128,7 +134,7 @@ export function startApp(): void {
       row.className = 'bookings-list__entry'
       const title = document.createElement('strong')
       title.textContent = items.find(({ id }) => id === booking.itemId)?.title || booking.itemId
-      const status = booking.status === 'active' ? 'Активна' : 'Отменена'
+      const status = bookingStatusLabel(booking.status)
       row.append(title, paragraph(`${booking.name} · Комплектов: ${booking.quantity} · ${status}`))
       if (booking.comment) row.append(paragraph(booking.comment))
       if (booking.status === 'active') {
@@ -162,7 +168,15 @@ export function startApp(): void {
     show(bookingsStatus, loaded ? 'Обновляем заявки…' : 'Загружаем заявки…')
 
     try {
-      const [nextItems, nextBookings] = await Promise.all([getItems(), getBookings()])
+      const catalog = getItems().catch((error: unknown) => {
+        const reason = errorMessage(error).trim()
+        const punctuation = /[.!?…]$/.test(reason) ? '' : '.'
+        throw new ApiError(
+          `Не удалось загрузить каталог: ${reason}${punctuation} Повторите попытку.`,
+          error instanceof ApiError ? error.kind : 'response',
+        )
+      })
+      const [nextItems, nextBookings] = await Promise.all([catalog, getBookings()])
       items = nextItems
       bookings = nextBookings
       loaded = true
@@ -189,6 +203,15 @@ export function startApp(): void {
       loading = false
       updateControls()
     }
+  }
+
+  function updateCommentLength(): void {
+    commentLength.textContent = String(fields.comment.value.length)
+  }
+
+  function resetForm(): void {
+    form.reset()
+    updateCommentLength()
   }
 
   function clearFieldError(): void {
@@ -234,7 +257,7 @@ export function startApp(): void {
       const booking = await createBooking(validation.data)
       bookings = [booking, ...bookings.filter(({ id }) => id !== booking.id)]
       renderBookings()
-      form.reset()
+      resetForm()
       try {
         clearDraft()
       } catch {
@@ -321,7 +344,7 @@ export function startApp(): void {
     changeFilters()
   })
   refresh.addEventListener('click', () => void loadData())
-  catalogList.addEventListener('item-select', (event) => {
+  catalogList.addEventListener('defense-select', (event) => {
     if (!(event instanceof CustomEvent) || loading || mutation !== null) return
     const detail: unknown = event.detail
     if (!isRecord(detail) || typeof detail.id !== 'string') return
@@ -337,6 +360,8 @@ export function startApp(): void {
     void submitBooking()
   })
   form.addEventListener('input', clearFieldError)
+  updateCommentLength()
+  fields.comment.addEventListener('input', updateCommentLength)
   draftButton.addEventListener('click', () => {
     try {
       saveDraft({
@@ -352,7 +377,7 @@ export function startApp(): void {
     }
   })
   clearButton.addEventListener('click', () => {
-    form.reset()
+    resetForm()
     fields.quantity.value = ''
     selectedId = null
     clearFieldError()

@@ -31,7 +31,7 @@
           <h2 class="panel__title" id="catalog-title">Каталог игр</h2>
           <div class="catalog-controls">
             <label>
-              Название игры
+              Название или описание игры
               <input id="catalog-search" type="search" />
             </label>
             <label>
@@ -82,7 +82,9 @@
                 />
               </div>
               <div class="booking-form__field">
-                <label for="booking-comment">Комментарий (необязательно)</label>
+                <label for="booking-comment">
+                  Комментарий: <span id="comment-length">0</span> / 200 (необязательно)
+                </label>
                 <textarea id="booking-comment" name="comment" maxlength="200" rows="3"></textarea>
               </div>
               <div class="booking-form__actions">

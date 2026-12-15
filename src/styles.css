@@ -320,6 +320,18 @@ body {
   font-size: 0.875rem;
 }
 
+@media (width <= 480px) {
+  .booking-form__actions {
+    flex-direction: column;
+    gap: 12px;
+    reading-flow: flex-visual;
+  }
+
+  #save-draft {
+    order: 1;
+  }
+}
+
 @media (width >= 52rem) {
   .intro {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

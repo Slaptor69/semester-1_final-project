@@ -55,6 +55,7 @@ export function startApp(): void {
     quantity: element('booking-quantity', HTMLInputElement),
     comment: element('booking-comment', HTMLTextAreaElement),
   }
+  const commentLength = element('comment-length', HTMLSpanElement)
   const fieldError = paragraph('', 'booking-form__error')
   fieldError.id = 'booking-field-error'
   fieldError.setAttribute('role', 'alert')
@@ -192,6 +193,15 @@ export function startApp(): void {
     }
   }
 
+  function updateCommentLength(): void {
+    commentLength.textContent = String(fields.comment.value.length)
+  }
+
+  function resetForm(): void {
+    form.reset()
+    updateCommentLength()
+  }
+
   function clearFieldError(): void {
     for (const field of Object.values(fields)) {
       field.removeAttribute('aria-invalid')
@@ -235,7 +245,7 @@ export function startApp(): void {
       const booking = await createBooking(validation.data)
       bookings = [booking, ...bookings.filter(({ id }) => id !== booking.id)]
       renderBookings()
-      form.reset()
+      resetForm()
       try {
         clearDraft()
       } catch {
@@ -338,6 +348,8 @@ export function startApp(): void {
     void submitBooking()
   })
   form.addEventListener('input', clearFieldError)
+  updateCommentLength()
+  fields.comment.addEventListener('input', updateCommentLength)
   draftButton.addEventListener('click', () => {
     try {
       saveDraft({
@@ -353,7 +365,7 @@ export function startApp(): void {
     }
   })
   clearButton.addEventListener('click', () => {
-    form.reset()
+    resetForm()
     fields.quantity.value = ''
     selectedId = null
     clearFieldError()

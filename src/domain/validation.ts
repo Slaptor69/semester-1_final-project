@@ -1,6 +1,6 @@
 import { categoryLabels } from '../models/types.ts'
 import type { Booking, BookingInput, Category, Item, ItemData } from '../models/types.ts'
-import { isBookingQuantity } from './availability.ts'
+import { defaultQuantityLimit, isBookingQuantity } from './availability.ts'
 
 const bookingFields = ['itemId', 'name', 'email', 'quantity', 'comment']
 const emailFormat = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
@@ -16,7 +16,7 @@ export function isCategory(value: unknown): value is Category {
   return typeof value === 'string' && Object.hasOwn(categoryLabels, value)
 }
 
-export function validateBooking(value: unknown): ValidationResult {
+export function validateBooking(value: unknown, limit = defaultQuantityLimit): ValidationResult {
   if (!isRecord(value) || Object.keys(value).some((key) => !bookingFields.includes(key))) {
     return { ok: false, message: 'В заявке есть неизвестные поля или неверные данные.' }
   }
@@ -35,8 +35,8 @@ export function validateBooking(value: unknown): ValidationResult {
   if (email.length > 120 || !emailFormat.test(email)) {
     return { ok: false, field: 'email', message: 'Введите email в формате имя@домен.зона.' }
   }
-  if (!isBookingQuantity(quantity)) {
-    return { ok: false, field: 'quantity', message: 'Введите целое число от 1 до 5.' }
+  if (!isBookingQuantity(quantity, limit)) {
+    return { ok: false, field: 'quantity', message: `Введите целое число от 1 до ${limit}.` }
   }
   if (typeof comment !== 'string' || comment.length > 200) {
     return {

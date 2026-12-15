@@ -41,6 +41,15 @@ test('U3: JSON-запрос отклоняет неверные типы и ли
   expect(validateBooking({ ...input, status: 'active' })).toMatchObject({ ok: false })
 })
 
+test('U3: при лимите 3 можно заказать три комплекта, но не четыре', () => {
+  expect(validateBooking({ ...input, quantity: 3 }, 3).ok).toBe(true)
+  expect(validateBooking({ ...input, quantity: 4 }, 3)).toEqual({
+    ok: false,
+    field: 'quantity',
+    message: 'Введите целое число от 1 до 3.',
+  })
+})
+
 test('U3: для заявки нужен выбранный itemId, для фильтра нужна известная категория', () => {
   expect(validateForm(formWithQuantity('2'), null)).toMatchObject({ ok: false, field: 'itemId' })
   expect(isCategory('family')).toBe(true)

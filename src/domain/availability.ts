@@ -1,5 +1,7 @@
 import type { Booking, ItemData } from '../models/types.ts'
 
+export const defaultQuantityLimit = 5
+
 export function getRemaining(item: ItemData, bookings: readonly Booking[]): number {
   return bookings.reduce(
     (remaining, booking) =>
@@ -10,9 +12,12 @@ export function getRemaining(item: ItemData, bookings: readonly Booking[]): numb
   )
 }
 
-export function isBookingQuantity(quantity: unknown): quantity is number {
+export function isBookingQuantity(
+  quantity: unknown,
+  limit = defaultQuantityLimit,
+): quantity is number {
   return (
-    typeof quantity === 'number' && Number.isInteger(quantity) && quantity >= 1 && quantity <= 5
+    typeof quantity === 'number' && Number.isInteger(quantity) && quantity >= 1 && quantity <= limit
   )
 }
 

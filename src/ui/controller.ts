@@ -168,7 +168,15 @@ export function startApp(): void {
     show(bookingsStatus, loaded ? 'Обновляем заявки…' : 'Загружаем заявки…')
 
     try {
-      const [nextItems, nextBookings] = await Promise.all([getItems(), getBookings()])
+      const catalog = getItems().catch((error: unknown) => {
+        const reason = errorMessage(error).trim()
+        const punctuation = /[.!?…]$/.test(reason) ? '' : '.'
+        throw new ApiError(
+          `Не удалось загрузить каталог: ${reason}${punctuation} Повторите попытку.`,
+          error instanceof ApiError ? error.kind : 'response',
+        )
+      })
+      const [nextItems, nextBookings] = await Promise.all([catalog, getBookings()])
       items = nextItems
       bookings = nextBookings
       loaded = true

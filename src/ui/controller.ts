@@ -332,7 +332,7 @@ export function startApp(): void {
     changeFilters()
   })
   refresh.addEventListener('click', () => void loadData())
-  catalogList.addEventListener('item-select', (event) => {
+  catalogList.addEventListener('defense-select', (event) => {
     if (!(event instanceof CustomEvent) || loading || mutation !== null) return
     const detail: unknown = event.detail
     if (!isRecord(detail) || typeof detail.id !== 'string') return

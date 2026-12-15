@@ -29,6 +29,10 @@ function errorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Не удалось выполнить запрос.'
 }
 
+function bookingStatusLabel(status: Booking['status']): string {
+  return status === 'active' ? 'Действует' : 'Отменена'
+}
+
 export function startApp(): void {
   const catalogList = element('catalog-list', HTMLUListElement)
   const catalogStatus = element('catalog-status', HTMLParagraphElement)
@@ -130,7 +134,7 @@ export function startApp(): void {
       row.className = 'bookings-list__entry'
       const title = document.createElement('strong')
       title.textContent = items.find(({ id }) => id === booking.itemId)?.title || booking.itemId
-      const status = booking.status === 'active' ? 'Активна' : 'Отменена'
+      const status = bookingStatusLabel(booking.status)
       row.append(title, paragraph(`${booking.name} · Комплектов: ${booking.quantity} · ${status}`))
       if (booking.comment) row.append(paragraph(booking.comment))
       if (booking.status === 'active') {

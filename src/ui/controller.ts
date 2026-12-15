@@ -80,7 +80,8 @@ export function startApp(): void {
     const visibleItems = items.filter(
       (item) =>
         (!filters.category || item.category === filters.category) &&
-        item.title.toLocaleLowerCase('ru').includes(query),
+        (item.title.toLocaleLowerCase('ru').includes(query) ||
+          item.description.toLocaleLowerCase('ru').includes(query)),
     )
     const cards = visibleItems.map((item) => {
       const wrapper = document.createElement('li')

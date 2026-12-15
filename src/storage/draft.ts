@@ -1,6 +1,6 @@
 import { isRecord } from '../domain/validation.ts'
 
-const key = 'igroteka:draft'
+const key = 'igroteka:draft:defense'
 
 export interface Draft {
   itemId: string | null
